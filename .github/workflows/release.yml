@@ -1,0 +1,59 @@
+# Fabrique l'APK signé et le publie dans les « Releases » GitHub.
+# Pour sortir une nouvelle version :
+#   1. augmenter « version: » dans mobile/pubspec.yaml (ex. 1.0.1+2)
+#   2. créer un tag du même numéro : git tag v1.0.1 && git push origin v1.0.1
+# L'app de chaque utilisateur proposera alors la mise à jour au prochain démarrage.
+name: Publier l'APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile   # l'app Flutter ; la racine reste la version web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Clé de signature
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/toji-release.jks
+          cat > android/key.properties <<PROPS
+          storeFile=toji-release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=toji
+          keyPassword=$KEYSTORE_PASSWORD
+          PROPS
+
+      - run: flutter pub get
+      - run: flutter test
+      - run: flutter build apk --release
+
+      - name: Renommer l'APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk toji.apk
+
+      - name: Publier la version
+        uses: softprops/action-gh-release@v2
+        with:
+          files: mobile/toji.apk
+          generate_release_notes: true
