@@ -6,4 +6,4 @@ const passwordResetRedirect = 'https://eros-99.github.io/Toji-app/';
 
 // Mises à jour : dépôt GitHub dont les « Releases » contiennent l'APK (toji.apk).
 // Le dépôt doit être public pour que tout le monde puisse télécharger l'APK.
-const updateRepo = 'katje-ser/toji-app';
+const updateRepo = 'EROS-99/Toji-app';
