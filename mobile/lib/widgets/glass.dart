@@ -42,7 +42,7 @@ class PrimaryButton extends StatelessWidget {
         child: FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: context.toji.accent1,
-            foregroundColor: const Color(0xFF0B0E17),
+            foregroundColor: context.onAccent,
             padding: const EdgeInsets.symmetric(vertical: 15),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
@@ -96,7 +96,7 @@ class DayPill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(color: context.toji.accent1, borderRadius: BorderRadius.circular(8)),
-        child: Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF0B0E17))),
+        child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.onAccent)),
       );
 }
 

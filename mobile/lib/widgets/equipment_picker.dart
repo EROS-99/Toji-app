@@ -14,7 +14,7 @@ class EquipmentPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.toji;
     Widget chip(String label, bool on, VoidCallback tap) => FilterChip(
-          label: Text(label, style: TextStyle(fontSize: 12, color: on ? const Color(0xFF0B0E17) : c.text)),
+          label: Text(label, style: TextStyle(fontSize: 12, color: on ? context.onAccent : c.text)),
           selected: on,
           showCheckmark: false,
           selectedColor: c.accent1,

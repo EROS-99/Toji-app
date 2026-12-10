@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../data/active_session.dart';
 import '../data/store.dart';
+import '../models.dart';
 import '../theme.dart';
 import '../data/defaults.dart';
 import '../data/equipment.dart';
@@ -38,24 +39,16 @@ class SettingsScreen extends StatelessWidget {
             value: st.light,
             onChanged: (v) => store.updateSettings((s) => s.light = v),
           ),
-          for (final p in palettes)
-            InkWell(
-              onTap: () => store.updateSettings((s) => s.palette = p.id),
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: st.palette == p.id ? c.accent1 : c.glassBorder, width: st.palette == p.id ? 2 : 1),
-                ),
-                child: Row(children: [
-                  Expanded(child: Text(p.name)),
-                  for (final h in p.c)
-                    Container(width: 18, height: 18, margin: const EdgeInsets.only(left: 4), decoration: BoxDecoration(color: Color(0xFF000000 | h), shape: BoxShape.circle)),
-                ]),
-              ),
-            ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 8),
+            child: Text('Thèmes TOJI', style: TextStyle(fontSize: 12, color: c.sub)),
+          ),
+          for (final p in tojiPalettes) _paletteTile(context, store, st, p),
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 8),
+            child: Text("Thèmes de l'app web", style: TextStyle(fontSize: 12, color: c.sub)),
+          ),
+          for (final p in webPalettes) _paletteTile(context, store, st, p),
           const SectionTitle('Photo de fond'),
           Row(children: [
             Expanded(child: GhostButton('Choisir une photo', onPressed: () => pickBackground(store))),
@@ -119,6 +112,32 @@ class SettingsScreen extends StatelessWidget {
 }
 
 /// Rappels : interrupteur général, puis une heure par jour
+/// Une ligne du choix de thème : nom + ses 4 couleurs
+Widget _paletteTile(BuildContext context, AppStore store, AppSettings st, Palette p) {
+  final c = context.toji;
+  final on = st.palette == p.id;
+  return InkWell(
+    onTap: () => store.updateSettings((s) => s.palette = p.id),
+    borderRadius: BorderRadius.circular(12),
+    child: Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: on ? c.accent1 : c.glassBorder, width: on ? 2 : 1),
+      ),
+      child: Row(children: [
+        Expanded(child: Text(p.name)),
+        for (final h in p.swatches(st.light))
+          Container(
+            width: 18, height: 18, margin: const EdgeInsets.only(left: 4),
+            decoration: BoxDecoration(color: Color(0xFF000000 | h), shape: BoxShape.circle, border: Border.all(color: c.glassBorder)),
+          ),
+      ]),
+    ),
+  );
+}
+
 class _RemindersSection extends StatelessWidget {
   const _RemindersSection();
 

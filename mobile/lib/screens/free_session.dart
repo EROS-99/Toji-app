@@ -47,7 +47,7 @@ class _FreeSessionPageState extends State<_FreeSessionPage> {
     final when = widget.overrideDate != null ? 'Ce jour-là' : "Aujourd'hui";
 
     Widget chip(String label, bool on, {VoidCallback? onTap}) => FilterChip(
-          label: Text(label, style: TextStyle(fontSize: 12, color: on ? const Color(0xFF0B0E17) : c.text)),
+          label: Text(label, style: TextStyle(fontSize: 12, color: on ? context.onAccent : c.text)),
           selected: on,
           showCheckmark: false,
           selectedColor: c.accent1,
