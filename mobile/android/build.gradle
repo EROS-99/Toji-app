@@ -9,6 +9,14 @@ rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
+// Certains plugins (ota_update) visent un vieux SDK Android : on les compile tous avec le SDK 36
+subprojects {
+    afterEvaluate { project ->
+        if (project.plugins.hasPlugin("com.android.library")) {
+            project.android.compileSdkVersion = 36
+        }
+    }
+}
 subprojects {
     project.evaluationDependsOn(":app")
 }
