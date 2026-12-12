@@ -6,7 +6,6 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'config.dart';
 import 'data/active_session.dart';
@@ -93,31 +92,22 @@ class _ShellState extends State<_Shell> with WidgetsBindingObserver {
     });
   }
 
-  // Nouvelle version sur GitHub : on propose de la télécharger (les données restent dans le compte)
+  // Nouvelle version sur GitHub : téléchargée et installée depuis l'app (les données restent dans le compte)
   Future<void> _checkUpdate() async {
     final u = await checkForUpdate();
     if (u == null || !mounted) return;
-    showDialog(
+    final go = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Nouvelle version ${u.version} disponible'),
-        content: SingleChildScrollView(
-          child: Text(
-            '${u.notes.isNotEmpty ? '${u.notes}\n\n' : ''}Télécharge-la puis ouvre le fichier pour l’installer. Tes séances et réglages sont gardés dans ton compte.',
-          ),
-        ),
+        title: Text('TOJI ${u.version} est disponible'),
+        content: const Text('La mise à jour se télécharge ici, puis Android te propose de l’installer. Tes séances et réglages sont gardés dans ton compte.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Plus tard')),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              launchUrl(Uri.parse(u.apkUrl), mode: LaunchMode.externalApplication);
-            },
-            child: const Text('Mettre à jour'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Plus tard')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Mettre à jour')),
         ],
       ),
     );
+    if (go == true && mounted) await showUpdateProgress(context, u);
   }
 
   @override

@@ -2,6 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:ota_update/ota_update.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../config.dart';
@@ -46,4 +49,38 @@ Future<UpdateInfo?> checkForUpdate() async {
     debugPrint('mise à jour: $e');
     return null;
   }
+}
+
+/// Télécharge l'APK dans l'app puis ouvre l'installateur d'Android.
+/// Si ça échoue, on retombe sur le téléchargement par le navigateur.
+Future<void> showUpdateProgress(BuildContext context, UpdateInfo u) async {
+  final events = OtaUpdate().execute(u.apkUrl, destinationFilename: 'toji-${u.version}.apk').asBroadcastStream();
+  var fallback = false;
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => StreamBuilder<OtaEvent>(
+      stream: events,
+      builder: (ctx, snap) {
+        final e = snap.data;
+        if (snap.hasError || (e != null && e.status != OtaStatus.DOWNLOADING && e.status != OtaStatus.INSTALLING)) {
+          fallback = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) => Navigator.of(ctx).maybePop());
+        }
+        if (e?.status == OtaStatus.INSTALLING) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => Navigator.of(ctx).maybePop());
+        }
+        final pct = e?.status == OtaStatus.DOWNLOADING ? (int.tryParse(e?.value ?? '') ?? 0) : 0;
+        return AlertDialog(
+          title: const Text('Téléchargement de la mise à jour'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            LinearProgressIndicator(value: pct > 0 ? pct / 100 : null),
+            const SizedBox(height: 12),
+            Text(pct > 0 ? '$pct %' : 'Démarrage…'),
+          ]),
+        );
+      },
+    ),
+  );
+  if (fallback) await launchUrl(Uri.parse(u.apkUrl), mode: LaunchMode.externalApplication);
 }

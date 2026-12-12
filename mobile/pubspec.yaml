@@ -1,7 +1,7 @@
 name: toji
 description: TOJI - suivi d'entraînement (version Flutter)
 publish_to: 'none'
-version: 1.1.0+3
+version: 1.1.1+4
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
@@ -27,6 +27,7 @@ dependencies:
   image_picker: ^1.2.0
   path_provider: ^2.1.5
   package_info_plus: ^9.0.1
+  ota_update: ^6.0.0
 
 dev_dependencies:
   flutter_test:
