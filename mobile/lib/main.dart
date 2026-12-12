@@ -23,6 +23,7 @@ import 'screens/onboarding_screen.dart';
 import 'screens/session_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/suivi_tab.dart';
+import 'screens/training_tab.dart';
 import 'theme.dart';
 import 'widgets/calendar_dialog.dart';
 
@@ -50,9 +51,9 @@ class TojiApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final st = context.select<AppStore, (bool, String, String)>((s) => (s.settings.light, s.settings.palette, s.settings.appName));
+    final st = context.select<AppStore, (bool, String)>((s) => (s.settings.light, s.settings.palette));
     return MaterialApp(
-      title: '${st.$3} · Suivi d\'entraînement',
+      title: 'TOJI · Suivi d\'entraînement',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(light: st.$1, paletteId: st.$2),
       locale: const Locale('fr', 'FR'),
@@ -137,16 +138,14 @@ class _ShellState extends State<_Shell> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final c = context.toji;
-    final appName = context.select<AppStore, String>((s) => s.settings.appName);
     final store = context.watch<AppStore>();
     final streak = computeStreak(store.sessions, store.program);
     final bg = store.backgroundPath;
     final pages = [
-      HomeScreen(openSession: () => setState(() => tab = 1)),
-      SessionTab(goHome: () => setState(() => tab = 0)),
+      HomeScreen(openSession: () => openActiveSession(context)),
+      const TrainingTab(),
       const SuiviTab(),
       const DefisScreen(),
-      const SettingsScreen(),
     ];
     return Container(
       decoration: BoxDecoration(
@@ -159,7 +158,7 @@ class _ShellState extends State<_Shell> with WidgetsBindingObserver {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: Text(appName, style: Theme.of(context).textTheme.titleLarge),
+          title: Text('TOJI', style: Theme.of(context).textTheme.titleLarge),
           actions: [
             // Flamme de série : vive, en attente (séance d'hier à rattraper) ou éteinte
             TextButton.icon(
@@ -169,8 +168,9 @@ class _ShellState extends State<_Shell> with WidgetsBindingObserver {
               label: Text('${streak.streak}', style: TextStyle(color: c.text, fontWeight: FontWeight.w700)),
             ),
             IconButton(
-              icon: Icon(context.select<AppStore, bool>((s) => s.settings.light) ? Icons.light_mode : Icons.dark_mode),
-              onPressed: () => context.read<AppStore>().updateSettings((s) => s.light = !s.light),
+              tooltip: 'Réglages',
+              icon: const Icon(Icons.account_circle_outlined),
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
             ),
           ],
         ),
@@ -181,11 +181,10 @@ class _ShellState extends State<_Shell> with WidgetsBindingObserver {
           indicatorColor: c.accent1,
           onDestinationSelected: (i) => setState(() => tab = i),
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Accueil'),
-            NavigationDestination(icon: Icon(Icons.fitness_center), label: 'Séance'),
-            NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Suivi'),
-            NavigationDestination(icon: Icon(Icons.flag_outlined), label: 'Défis'),
-            NavigationDestination(icon: Icon(Icons.settings_outlined), label: 'Réglages'),
+            NavigationDestination(icon: Icon(Icons.today_outlined), label: "Aujourd'hui"),
+            NavigationDestination(icon: Icon(Icons.fitness_center), label: 'Entraînement'),
+            NavigationDestination(icon: Icon(Icons.insights), label: 'Progrès'),
+            NavigationDestination(icon: Icon(Icons.emoji_events_outlined), label: 'Défis'),
           ],
         ),
       ),

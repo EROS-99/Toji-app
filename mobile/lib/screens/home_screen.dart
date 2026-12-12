@@ -25,7 +25,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  bool skipArmed = false, bannerDismissed = false;
+  bool bannerDismissed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +61,22 @@ class _HomeScreenState extends State<HomeScreen> {
       showBanner = now.isAfter(DateTime(now.year, now.month, now.day, int.tryParse(p[0]) ?? 19, int.tryParse(p.length > 1 ? p[1] : '0') ?? 0));
     }
 
+    final act = context.watch<ActiveSession>();
+    if (act.active) {
+      showStart = false;
+    }
+
     return ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 24), children: [
+      if (act.active)
+        Glass(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Séance en cours', style: TextStyle(fontSize: 12, color: c.sub)),
+            Text(act.day!.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            PrimaryButton('Reprendre la séance', onPressed: widget.openSession),
+          ]),
+        ),
       if (Equipment.unset(store.settings))
         GestureDetector(
           onTap: () => askEquipment(context, place: 'maison', items: {}, onSave: (p, i) => store.updateSettings((s) {
@@ -101,30 +116,13 @@ class _HomeScreenState extends State<HomeScreen> {
               context.read<ActiveSession>().start(day);
               widget.openSession();
             }),
-          if (showSkip) ...[
-            const SizedBox(height: 8),
-            GhostButton(skipArmed ? 'Confirmer le jour sauté ?' : 'En voyage — sauter sans casser ma série', onPressed: () async {
-              if (!skipArmed) {
-                setState(() => skipArmed = true);
-                Future.delayed(const Duration(seconds: 3), () {
-                  if (mounted) setState(() => skipArmed = false);
-                });
-                return;
-              }
-              setState(() => skipArmed = false);
-              await store.addSession(Session(id: '', date: DateTime.now(), day: today, dayName: day.name, skip: true));
-              if (context.mounted) showToast(context, 'Jour sauté — ta série est préservée.');
-            }),
-          ],
-          const SizedBox(height: 8),
-          GhostButton('Rattraper une séance passée', onPressed: () => _catchup(context, store)),
+          if (showStart) const SizedBox(height: 8),
+          GhostButton('Autre chose…', onPressed: () => _moreActions(context, store, day, today, showSkip)),
         ]),
       ),
       const SizedBox(height: 14),
       Row(children: [
         Expanded(child: _stat(context, '${real.where((s) => !s.date.isBefore(weekStart())).length}', 'cette semaine')),
-        const SizedBox(width: 10),
-        Expanded(child: _stat(context, '${streak.streak}', 'jours de série')),
         const SizedBox(width: 10),
         Expanded(child: _stat(context, '${real.length}', 'séances au total')),
       ]),
@@ -148,6 +146,50 @@ class _HomeScreenState extends State<HomeScreen> {
           Text(l, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: context.toji.sub)),
         ]),
       );
+
+  /// Actions moins fréquentes, regroupées pour garder l'accueil simple
+  Future<void> _moreActions(BuildContext context, AppStore store, DayTemplate day, int today, bool canSkip) async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: context.toji.bg2,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: const Icon(Icons.dashboard_customize_outlined),
+            title: const Text('Séance libre'),
+            subtitle: const Text('Choisir mes exercices pour aujourd’hui'),
+            onTap: () => Navigator.pop(ctx, 'free'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.history),
+            title: const Text('Rattraper une séance passée'),
+            subtitle: const Text('Enregistrer une séance faite un autre jour'),
+            onTap: () => Navigator.pop(ctx, 'catchup'),
+          ),
+          if (canSkip)
+            ListTile(
+              leading: const Icon(Icons.flight_takeoff),
+              title: const Text('En voyage aujourd’hui'),
+              subtitle: const Text('Sauter la séance sans casser ma série'),
+              onTap: () => Navigator.pop(ctx, 'skip'),
+            ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (choice == null || !context.mounted) return;
+    switch (choice) {
+      case 'free':
+        if (await openFreeSession(context)) widget.openSession();
+      case 'catchup':
+        await _catchup(context, store);
+      case 'skip':
+        if (!await confirmDialog(context, 'Marquer aujourd’hui comme jour de voyage ? Ta série est préservée.', yes: 'Sauter')) return;
+        await store.addSession(Session(id: '', date: DateTime.now(), day: today, dayName: day.name, skip: true));
+        if (context.mounted) showToast(context, 'Jour sauté — ta série est préservée.');
+    }
+  }
 
   /// Rattrapage : on choisit la date puis la séance faite ce jour-là
   Future<void> _catchup(BuildContext context, AppStore store) async {

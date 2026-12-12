@@ -21,7 +21,9 @@ final presetModels = <(String, String, Program Function())>[
 /// Mon programme : quelle séance chaque jour, et le contenu de chaque séance.
 /// Chaque changement est enregistré sur le téléphone et dans le compte.
 class ProgramScreen extends StatefulWidget {
-  const ProgramScreen({super.key});
+  /// true dans l'onglet Entraînement (sans barre de titre), false en page à part
+  final bool embedded;
+  const ProgramScreen({super.key, this.embedded = false});
   @override
   State<ProgramScreen> createState() => _ProgramScreenState();
 }
@@ -47,10 +49,10 @@ class _ProgramScreenState extends State<ProgramScreen> {
     final tpl = selectedId == null ? null : prog.templates[selectedId]!;
 
     return Container(
-      color: c.bg1,
+      color: widget.embedded ? Colors.transparent : c.bg1,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(backgroundColor: Colors.transparent, title: const Text('Mon programme')),
+        appBar: widget.embedded ? null : AppBar(backgroundColor: Colors.transparent, title: const Text('Mon programme')),
         body: ListView(padding: const EdgeInsets.fromLTRB(18, 0, 18, 32), children: [
           // Jours → séance
           Glass(

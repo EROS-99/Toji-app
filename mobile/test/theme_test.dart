@@ -15,13 +15,13 @@ void main() {
         final c = resolveColors(light: light, paletteId: p.id);
         final where = '${p.id} ${light ? 'clair' : 'sombre'}';
         expect(contrast(c.text, c.bg1), greaterThan(4.5), reason: 'texte $where');
-        expect(contrast(c.onAccent, c.accent1), greaterThan(p.tuned ? 4.5 : 3), reason: 'bouton $where');
-        if (p.tuned) expect(contrast(c.accent1, c.bg1), greaterThan(3), reason: 'accent $where');
+        expect(contrast(c.onAccent, c.accent1), greaterThan(4.5), reason: 'bouton $where');
+        expect(contrast(c.accent1, c.bg1), greaterThan(3), reason: 'accent $where');
       }
     }
   });
-  test('identifiants uniques et thème inconnu = Principale', () {
+  test('identifiants uniques et ancien thème web = Nuit', () {
     expect(palettes.map((p) => p.id).toSet().length, palettes.length);
-    expect(resolveColors(light: false, paletteId: 'inconnu').bg1, const Color(0xFF04125C));
+    expect(resolveColors(light: false, paletteId: 'principale').bg1, const Color(0xFF0B0E17));
   });
 }

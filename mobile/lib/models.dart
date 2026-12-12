@@ -209,7 +209,7 @@ class AppSettings {
 
   factory AppSettings.defaults() => AppSettings({
         'theme': 'dark',
-        'palette': 'principale',
+        'palette': 't_nuit',
         'appName': 'TOJI',
         'notifOn': false,
         'notifTimes': {'1': '19:00', '2': '19:00', '4': '19:00', '6': '10:00'},
@@ -219,7 +219,7 @@ class AppSettings {
 
   bool get light => raw['theme'] == 'light';
   set light(bool v) => raw['theme'] = v ? 'light' : 'dark';
-  String get palette => raw['palette'] as String? ?? 'principale';
+  String get palette => raw['palette'] as String? ?? 't_nuit';
   set palette(String v) => raw['palette'] = v;
   String get appName => (raw['appName'] as String?)?.trim().isNotEmpty == true ? raw['appName'] : 'TOJI';
   set appName(String v) => raw['appName'] = v;

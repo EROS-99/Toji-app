@@ -42,7 +42,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ChangeNotifierProvider.value(
       value: store,
-      child: MaterialApp(theme: buildTheme(light: false, paletteId: 'principale'), home: const Scaffold(body: GoalsScreen())),
+      child: MaterialApp(theme: buildTheme(light: false, paletteId: 't_nuit'), home: const Scaffold(body: GoalsScreen())),
     ));
     expect(find.text('35 / 100'), findsOneWidget);
     expect(find.text('Il te reste 65 reps'), findsOneWidget);

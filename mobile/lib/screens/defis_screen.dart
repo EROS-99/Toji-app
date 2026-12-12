@@ -3,9 +3,11 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/challenges.dart';
+import '../data/sharing.dart';
 import '../data/store.dart';
 import '../theme.dart';
 import '../widgets/glass.dart';
+import '../widgets/share_sheet.dart';
 
 const _libre = '__libre';
 
@@ -77,8 +79,32 @@ class _DefisScreenState extends State<DefisScreen> with WidgetsBindingObserver {
     const gap = SizedBox(height: 8);
 
     return RefreshIndicator(
-      onRefresh: svc.load,
+      onRefresh: () async {
+        await Future.wait([svc.load(), context.read<SharingService>().loadInbox()]);
+      },
       child: ListView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 24), children: [
+        if (svc.error != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(svc.error!, style: TextStyle(color: c.sub, fontSize: 13))),
+        if (svc.list.isEmpty && svc.error == null && !svc.loading)
+          Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('Aucun défi pour le moment.', style: TextStyle(color: c.sub, fontSize: 13))),
+        for (final (s, label) in const [
+          (ChallengeSection.received, 'Défis reçus'),
+          (ChallengeSection.active, 'En cours'),
+          (ChallengeSection.sent, 'Envoyés'),
+          (ChallengeSection.finished, 'Terminés'),
+        ])
+          if (of(s).isNotEmpty) ...[
+            SectionTitle(label),
+            for (final ch in of(s)) _ChallengeCard(ch: ch, key: ValueKey(ch.id)),
+          ],
+        const SizedBox(height: 14),
+        Glass(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Séances partagées avec moi', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 10),
+            const ShareInbox(),
+          ]),
+        ),
+        const SizedBox(height: 14),
         Glass(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Envoyer un défi', style: Theme.of(context).textTheme.titleLarge),
@@ -113,19 +139,6 @@ class _DefisScreenState extends State<DefisScreen> with WidgetsBindingObserver {
             PrimaryButton('Envoyer le défi', onPressed: sending ? null : _send),
           ]),
         ),
-        if (svc.error != null) Padding(padding: const EdgeInsets.only(top: 14), child: Text(svc.error!, style: TextStyle(color: c.sub, fontSize: 13))),
-        if (svc.list.isEmpty && svc.error == null && !svc.loading)
-          Padding(padding: const EdgeInsets.only(top: 14), child: Text('Aucun défi pour le moment.', style: TextStyle(color: c.sub, fontSize: 13))),
-        for (final (s, label) in const [
-          (ChallengeSection.received, 'Défis reçus'),
-          (ChallengeSection.active, 'En cours'),
-          (ChallengeSection.sent, 'Envoyés'),
-          (ChallengeSection.finished, 'Terminés'),
-        ])
-          if (of(s).isNotEmpty) ...[
-            SectionTitle(label),
-            for (final ch in of(s)) _ChallengeCard(ch: ch, key: ValueKey(ch.id)),
-          ],
       ]),
     );
   }

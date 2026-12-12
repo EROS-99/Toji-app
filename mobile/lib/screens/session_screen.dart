@@ -8,41 +8,24 @@ import '../theme.dart';
 import '../widgets/glass.dart';
 import '../widgets/summary_sheet.dart';
 import '../widgets/timer_dialog.dart';
-import 'catalogue_screen.dart';
-import 'free_session.dart';
 
-/// Onglet Séance : sous-onglets Séance / Catalogue, comme sur le web
-class SessionTab extends StatefulWidget {
-  final VoidCallback goHome;
-  const SessionTab({super.key, required this.goHome});
-  @override
-  State<SessionTab> createState() => _SessionTabState();
-}
+/// Ouvre la séance en cours en plein écran. Revenir en arrière la garde en cours (reprise depuis l'accueil).
+Future<void> openActiveSession(BuildContext context) =>
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ActiveSessionPage()));
 
-class _SessionTabState extends State<SessionTab> {
-  int sub = 0;
+class ActiveSessionPage extends StatelessWidget {
+  const ActiveSessionPage({super.key});
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
-        child: SizedBox(
-          width: double.infinity,
-          child: SegmentedButton<int>(
-            segments: const [ButtonSegment(value: 0, label: Text('Séance')), ButtonSegment(value: 1, label: Text('Catalogue'))],
-            selected: {sub},
-            showSelectedIcon: false,
-            onSelectionChanged: (s) => setState(() => sub = s.first),
-          ),
-        ),
+    final c = context.toji;
+    return Container(
+      color: c.bg1,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(backgroundColor: Colors.transparent, title: const Text('Séance')),
+        body: SafeArea(top: false, child: SessionScreen(goHome: () => Navigator.of(context).maybePop())),
       ),
-      Expanded(
-        child: IndexedStack(index: sub, children: [
-          SessionScreen(goHome: widget.goHome),
-          CatalogueScreen(onLaunched: () => setState(() => sub = 0)),
-        ]),
-      ),
-    ]);
+    );
   }
 }
 
@@ -64,16 +47,14 @@ class SessionScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Text("Lance la séance du jour depuis l'accueil.", style: TextStyle(color: c.sub)),
             const SizedBox(height: 14),
-            PrimaryButton("Aller à l'accueil", onPressed: goHome),
-            const SizedBox(height: 8),
-            GhostButton(freeSessionLabel, onPressed: () => openFreeSession(context)),
+            PrimaryButton("Retour à l'accueil", onPressed: goHome),
           ]),
         ),
       ]);
     }
     final day = act.day!;
     return ListView(padding: const EdgeInsets.fromLTRB(18, 4, 18, 24), children: [
-      DayPill(act.pill),
+      Align(alignment: Alignment.centerLeft, child: DayPill(act.pill)),
       const SizedBox(height: 6),
       Text(day.name, style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 14),

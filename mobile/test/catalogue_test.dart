@@ -20,7 +20,7 @@ void main() {
     await tester.pumpWidget(MultiProvider(
       providers: [ChangeNotifierProvider.value(value: store), ChangeNotifierProvider.value(value: active)],
       child: MaterialApp(
-        theme: buildTheme(light: false, paletteId: 'principale'),
+        theme: buildTheme(light: false, paletteId: 't_nuit'),
         home: Scaffold(body: CatalogueScreen(onLaunched: () => launched = true)),
       ),
     ));
@@ -51,7 +51,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MultiProvider(
       providers: [ChangeNotifierProvider.value(value: store), ChangeNotifierProvider.value(value: ActiveSession(store))],
-      child: MaterialApp(theme: buildTheme(light: false, paletteId: 'principale'), home: Scaffold(body: CatalogueScreen(onLaunched: () {}))),
+      child: MaterialApp(theme: buildTheme(light: false, paletteId: 't_nuit'), home: Scaffold(body: CatalogueScreen(onLaunched: () {}))),
     ));
     expect(find.text('Pompes diamant', findRichText: true), findsOneWidget);
     expect(find.text('Développé couché', findRichText: true), findsNothing);

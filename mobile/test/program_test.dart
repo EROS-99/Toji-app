@@ -16,7 +16,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ChangeNotifierProvider.value(
       value: store,
-      child: MaterialApp(theme: buildTheme(light: false, paletteId: 'principale'), home: const ProgramScreen()),
+      child: MaterialApp(theme: buildTheme(light: false, paletteId: 't_nuit'), home: const ProgramScreen()),
     ));
     expect(find.text('Pompes classiques'), findsOneWidget); // séance « Pectoraux » sélectionnée par défaut
 
